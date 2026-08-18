@@ -1,0 +1,21 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// Role is a string so SSO/LDAP can map groups later without a migration.
+/// Expected values: "admin" | "user"
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  name         String
+  role         String   @default("user")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("users")
+}
