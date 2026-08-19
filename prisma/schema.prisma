@@ -10,12 +10,13 @@ datasource db {
 /// Role is a string so SSO/LDAP can map groups later without a migration.
 /// Expected values: "admin" | "user"
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String   @map("password_hash")
+  id           String          @id @default(cuid())
+  email        String          @unique
+  passwordHash String          @map("password_hash")
   name         String
-  role         String   @default("user")
-  createdAt    DateTime @default(now()) @map("created_at")
+  role         String          @default("user")
+  createdAt    DateTime        @default(now()) @map("created_at")
+  generatedCodes GeneratedCode[]
 
   @@map("users")
 }
@@ -61,6 +62,14 @@ model IcidLocation {
   @@map("icid_location")
 }
 
+model IcidSourcePage {
+  id    String @id @default(cuid())
+  code  String @unique
+  label String
+
+  @@map("icid_source_page")
+}
+
 model IcidSubproduct {
   id        String     @id @default(cuid())
   code      String
@@ -70,4 +79,80 @@ model IcidSubproduct {
 
   @@unique([productId, code])
   @@map("icid_subproduct")
+}
+
+model GeneratedCode {
+  id             String   @id @default(cuid())
+  type           String
+  code           String
+  /// ICID sequence grouping key (all segments except sequence). Needed because segment widths vary.
+  base           String?
+  sequence       Int?
+  segments       Json
+  wmrNumber      String?  @map("wmr_number")
+  uniquenessKey  String?  @map("uniqueness_key")
+  createdById    String   @map("created_by")
+  createdBy      User     @relation(fields: [createdById], references: [id])
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@unique([type, code])
+  @@unique([type, uniquenessKey])
+  @@index([type, base])
+  @@map("generated_codes")
+}
+
+model LidSite {
+  id    String @id @default(cuid())
+  code  String
+  label String @unique
+
+  @@map("lid_site")
+}
+
+model LidLocation {
+  id    String @id @default(cuid())
+  code  String @unique
+  label String
+
+  @@map("lid_location")
+}
+
+model LidPageProduct {
+  id    String @id @default(cuid())
+  code  String @unique
+  label String
+
+  @@map("lid_page_product")
+}
+
+model EcidMedium {
+  id    String @id @default(cuid())
+  code  String @unique
+  label String
+
+  @@map("ecid_medium")
+}
+
+model EcidProduct {
+  id    String @id @default(cuid())
+  code  String @unique
+  label String
+
+  @@map("ecid_product")
+}
+
+model EcidPromotion {
+  id    String @id @default(cuid())
+  code  String @unique
+  label String
+
+  @@map("ecid_promotion")
+}
+
+model EcidCampaign {
+  id    String @id @default(cuid())
+  code  String @unique
+  label String
+
+  @@map("ecid_campaign")
 }
