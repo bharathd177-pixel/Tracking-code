@@ -19,3 +19,55 @@ model User {
 
   @@map("users")
 }
+
+model RefCountry {
+  id    String @id @default(cuid())
+  code  String @unique
+  label String
+
+  @@map("ref_country")
+}
+
+model RefLanguage {
+  id    String @id @default(cuid())
+  code  String @unique
+  label String
+
+  @@map("ref_language")
+}
+
+model RefProduct {
+  id          String           @id @default(cuid())
+  code        String           @unique
+  label       String
+  subProducts IcidSubproduct[]
+
+  @@map("ref_product")
+}
+
+model IcidDevice {
+  id    String @id @default(cuid())
+  code  String @unique
+  label String
+
+  @@map("icid_device")
+}
+
+model IcidLocation {
+  id    String @id @default(cuid())
+  code  String @unique
+  label String
+
+  @@map("icid_location")
+}
+
+model IcidSubproduct {
+  id        String     @id @default(cuid())
+  code      String
+  label     String
+  productId String     @map("product_id")
+  product   RefProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, code])
+  @@map("icid_subproduct")
+}
